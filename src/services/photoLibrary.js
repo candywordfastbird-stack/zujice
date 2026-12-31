@@ -41,9 +41,45 @@ export async function scanFiles(files) {
       name: file.name,
       takenAt,
       lat,
-      lng
+      lng,
+      file
     })
   }
 
   return out
+}
+
+/** 取一张照片的缩略图（dataURL）。原生走插件，浏览器用 canvas 缩放 */
+export async function getThumbnail(photo, size = 256) {
+  if (isNative && photo && typeof photo.id === 'number') {
+    const res = await PhotoLibrary.thumbnail({ id: photo.id, size })
+    return res.dataUrl
+  }
+  if (photo && photo.file) {
+    return fileToThumb(photo.file, size)
+  }
+  return null
+}
+
+function fileToThumb(file, size) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, size / Math.max(img.width, img.height))
+      const w = Math.max(1, Math.round(img.width * scale))
+      const h = Math.max(1, Math.round(img.height * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('读取图片失败'))
+    }
+    img.src = url
+  })
 }

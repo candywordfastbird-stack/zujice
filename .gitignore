@@ -17,3 +17,5 @@ android/app/src/main/assets/capacitor.plugins.json
 android/app/src/main/java/com/getcapacitor/
 
 public/test-photos/
+
+public/samples/

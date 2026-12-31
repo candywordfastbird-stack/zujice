@@ -3,9 +3,12 @@ package com.zujice.app;
 import android.Manifest;
 import android.content.ContentUris;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
+import android.util.Base64;
 
 import androidx.exifinterface.media.ExifInterface;
 
@@ -19,6 +22,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
 /**
@@ -128,6 +132,70 @@ public class PhotoLibraryPlugin extends Plugin {
             ret.put("count", count);
             ret.put("photos", list);
             call.resolve(ret);
+        }).start();
+    }
+
+    @PluginMethod
+    public void thumbnail(PluginCall call) {
+        Long id = call.getLong("id");
+        Integer size = call.getInt("size", 256);
+        if (id == null) {
+            call.reject("缺少照片编号");
+            return;
+        }
+        final int target = size == null ? 256 : size;
+
+        new Thread(() -> {
+            try {
+                Uri uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+                    BitmapFactory.decodeStream(in, null, opts);
+                }
+
+                int sample = 1;
+                int maxSide = Math.max(opts.outWidth, opts.outHeight);
+                while (maxSide / sample > target * 2) {
+                    sample *= 2;
+                }
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = sample;
+
+                Bitmap bmp;
+                try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
+                    bmp = BitmapFactory.decodeStream(in, null, opts);
+                }
+                if (bmp == null) {
+                    call.reject("照片解码失败");
+                    return;
+                }
+
+                int w = bmp.getWidth();
+                int h = bmp.getHeight();
+                int side = Math.max(w, h);
+                if (side > target) {
+                    float ratio = (float) target / side;
+                    Bitmap scaled = Bitmap.createScaledBitmap(
+                            bmp, Math.round(w * ratio), Math.round(h * ratio), true);
+                    if (scaled != bmp) {
+                        bmp.recycle();
+                    }
+                    bmp = scaled;
+                }
+
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.JPEG, 82, out);
+                bmp.recycle();
+                String b64 = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+
+                JSObject ret = new JSObject();
+                ret.put("dataUrl", "data:image/jpeg;base64," + b64);
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("缩略图失败: " + e.getMessage());
+            }
         }).start();
     }
 }
