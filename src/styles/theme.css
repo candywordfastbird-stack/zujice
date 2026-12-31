@@ -1,0 +1,227 @@
+:root {
+  /* 品牌 */
+  --zj-brand: #e8833a;
+  --zj-brand-soft: #fdf1e6;
+  --zj-brand-line: #f4d8bd;
+  --zj-brand-deep: #a8561c;
+
+  /* 中性 */
+  --zj-ink: #1c1c1e;
+  --zj-ink2: #6b6f74;
+  --zj-ink3: #9aa0a6;
+  --zj-line: #edeef0;
+  --zj-bg: #f7f8f9;
+  --zj-card: #ffffff;
+
+  /* 覆盖 Vant 主题 */
+  --van-primary-color: #e8833a;
+  --van-blue: #e8833a;
+  --van-tabbar-item-active-color: #e8833a;
+  --van-tabbar-item-text-color: #9aa0a6;
+  --van-font-size-sm: 13px;
+  --van-border-color: #edeef0;
+  --van-radius-md: 9px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--zj-bg);
+  color: var(--zj-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* 页面容器：底部给 tabbar 留位置 */
+.page-body {
+  padding: 0 0 66px;
+  min-height: 100vh;
+}
+
+.page-head {
+  padding: 20px 18px 14px;
+  background: var(--zj-card);
+  border-bottom: 1px solid var(--zj-line);
+}
+
+.page-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.page-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--zj-ink3);
+}
+
+.page-sub b {
+  color: var(--zj-brand);
+  font-weight: 600;
+}
+
+.section {
+  padding: 16px 18px 0;
+}
+
+.section-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section-label span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--zj-ink3);
+}
+
+/* 省份格子 */
+.prov-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.prov {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  border: 1px solid var(--zj-line);
+  background: #f8f9fa;
+  color: #b0b5ba;
+  transition: transform 0.12s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.prov:active {
+  transform: scale(0.96);
+}
+
+.prov.on {
+  background: var(--zj-brand-soft);
+  border-color: var(--zj-brand-line);
+  color: var(--zj-brand-deep);
+  font-weight: 500;
+}
+
+.prov .mark {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--zj-brand);
+}
+
+/* 时光册 */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.month {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: 1px solid var(--zj-line);
+  background: #f8f9fa;
+  color: #b0b5ba;
+}
+
+.month.on {
+  background: var(--zj-brand-soft);
+  border-color: var(--zj-brand-line);
+  color: var(--zj-brand-deep);
+  font-weight: 500;
+}
+
+.month.gap {
+  border-style: dashed;
+  background: transparent;
+  color: #c6cacd;
+}
+
+.year-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 20px 0 9px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.year-row span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--zj-ink3);
+}
+
+/* 空状态 */
+.empty {
+  margin: 40px 18px;
+  padding: 34px 20px;
+  border-radius: 14px;
+  background: var(--zj-card);
+  border: 1px solid var(--zj-line);
+  text-align: center;
+  color: var(--zj-ink3);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.empty h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--zj-ink2);
+}
+
+/* 桌面浏览器预览时保持手机比例，宽度够窄的真机不受影响 */
+@media (min-width: 560px) {
+  body {
+    background: #eceef0;
+  }
+
+  #app {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--zj-bg);
+    box-shadow: 0 0 0 1px var(--zj-line), 0 8px 30px rgba(0, 0, 0, 0.05);
+  }
+
+  .van-tabbar--fixed {
+    left: 50%;
+    right: auto;
+    max-width: 440px;
+    transform: translateX(-50%);
+  }
+}
