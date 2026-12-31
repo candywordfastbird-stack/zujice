@@ -96,10 +96,10 @@ public class PhotoLibraryPlugin extends Plugin {
                             try (InputStream in = getContext().getContentResolver().openInputStream(uri)) {
                                 if (in != null) {
                                     ExifInterface exif = new ExifInterface(in);
-                                    float[] gps = exif.getLatLong();
+                                    double[] gps = exif.getLatLong();
                                     if (gps != null) {
-                                        lat = (double) gps[0];
-                                        lng = (double) gps[1];
+                                        lat = gps[0];
+                                        lng = gps[1];
                                     }
                                 }
                             } catch (Exception ignored) {
